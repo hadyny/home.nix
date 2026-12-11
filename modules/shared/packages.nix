@@ -27,7 +27,6 @@ with pkgs;
   # ─────────────────────────────────────────────────────────────
   devenv
   cmake
-  gcc
   shfmt
   shellcheck
   stylelint
@@ -38,7 +37,7 @@ with pkgs;
   claude-code
   antigravity-cli
   fnm
-  nixd
+  nixd # nixfmt comes from the dotemacs module (its editor tooling)
 
   # ─────────────────────────────────────────────────────────────
   # JavaScript / TypeScript

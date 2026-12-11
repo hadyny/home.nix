@@ -1,26 +1,15 @@
-# Linux home-manager configuration using only shared modules
-# Works standalone (any Linux distro with nix + home-manager) or within NixOS
+# Linux home-manager configuration. Settings shared with darwin live in
+# ../shared/profile.nix; this file holds only what is linux-specific.
+# Works standalone (any Linux distro with nix + home-manager) or within NixOS.
 {
   pkgs,
   lib,
   userConfig,
-  config,
-  inputs,
   ...
 }:
 
-let
-  shared-programs = import ../shared/home-manager.nix {
-    inherit
-      inputs
-      config
-      pkgs
-      lib
-      ;
-  };
-in
 {
-  # nixpkgs.overlays + allowUnfree live in ../shared (shared with the darwin config).
+  # pkgs (overlays + allowUnfree) is built in flake.nix; overlays are in ../../overlays.
   imports = [
     ../shared
     ../shared/secureEnv/onePassword.nix
@@ -28,27 +17,13 @@ in
   ];
 
   home = {
-    username = userConfig.name;
     homeDirectory = "/home/${userConfig.name}";
 
-    sessionVariables = {
-      EDITOR = "nvim";
-      TERM = "xterm-256color";
-      AWS_PROFILE = "dev";
-    };
-
-    packages =
-      pkgs.callPackage ../shared/packages.nix { inherit pkgs; }
-      ++ pkgs.callPackage ./packages.nix { inherit pkgs; }
-      ++ [
-        pkgs.ghostty
-        pkgs.wofi
-      ];
+    packages = pkgs.callPackage ./packages.nix { } ++ [
+      pkgs.ghostty
+      pkgs.wofi
+    ];
   };
-
-  programs = shared-programs // { };
-
-  fonts.fontconfig.enable = true;
 
   gtk = {
     enable = true;
@@ -73,20 +48,7 @@ in
 
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
-  services = {
-    emacs = {
-      enable = true;
-      # Match the interactive Emacs from the dotemacs module (Nix-managed packages).
-      package = pkgs.emacs-dotemacs;
-    };
-  };
-
-  settings = {
-    ghostty = {
-      enable = true;
-      fontSize = 12;
-    };
-  };
+  settings.ghostty.fontSize = 12;
 
   wayland.windowManager.sway = {
     enable = true;
@@ -132,21 +94,4 @@ in
     };
 
   };
-
-  tools = {
-    aws.enable = true;
-    dotnet.enable = true;
-    git = {
-      enable = true;
-      userName = userConfig.fullName;
-      userEmail = userConfig.email;
-      inherit (userConfig) githubUser;
-      workspaces = userConfig.gitWorkspaces;
-    };
-    koji.enable = true;
-    obsidian.enable = true;
-    tuxedo.enable = true;
-  };
-
-  home.stateVersion = "24.11";
 }

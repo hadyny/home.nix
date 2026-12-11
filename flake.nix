@@ -11,18 +11,28 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    emacs-overlay.url = "github:nix-community/emacs-overlay";
-    nix-nvim.url = "github:hadyny/nix-nvim";
+    emacs-overlay = {
+      url = "github:nix-community/emacs-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-nvim = {
+      url = "github:hadyny/nix-nvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     dotemacs = {
       url = "github:hadyny/.emacs.d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # claude-code and devenv deliberately keep their own nixpkgs: their
+    # binary caches (claude-code.cachix.org, devenv.cachix.org) are built
+    # against it, so following ours would mean building them locally.
     claude-code.url = "github:sadjow/claude-code-nix";
     devenv.url = "github:cachix/devenv";
   };
 
   outputs =
     inputs@{
+      self,
       nix-darwin,
       home-manager,
       nixpkgs,
@@ -33,7 +43,7 @@
       userConfig = {
         name = "hadyn";
         fullName = "Hadyn Youens";
-        email = "hadyn@youens.nz"; # Replace with your actual email
+        email = "hadyn@youens.nz";
 
         # Git-specific configurations
         githubUser = "hadyny";
@@ -57,6 +67,9 @@
           home-manager.darwinModules.home-manager
           {
             home-manager = {
+              # Reuse the system pkgs (overlays + allowUnfree from
+              # hosts/darwin) instead of evaluating a second nixpkgs.
+              useGlobalPkgs = true;
               useUserPackages = true;
               users.${userConfig.name} = ./modules/darwin/work;
               extraSpecialArgs = { inherit inputs userConfig; };
@@ -68,7 +81,11 @@
 
       # Standalone home-manager for any Linux system (no NixOS required)
       homeConfigurations.${userConfig.name} = home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgs.legacyPackages.aarch64-linux;
+        pkgs = import nixpkgs {
+          system = "aarch64-linux";
+          config.allowUnfree = true;
+          overlays = import ./overlays inputs;
+        };
         extraSpecialArgs = { inherit inputs userConfig; };
         modules = [
           ./modules/linux/home-manager.nix
@@ -76,8 +93,13 @@
       };
 
       # `nix flake check --impure` runs these. The pre-push hook in devenv.nix
-      # calls that command.
-      checks.aarch64-darwin = { };
+      # calls that command. It builds only the current system's checks; the
+      # other system's checks are evaluated but skipped.
+      checks = {
+        aarch64-darwin.darwin-system =
+          self.darwinConfigurations."Hadyns-MacBook-Pro".config.system.build.toplevel;
+        aarch64-linux.home-manager = self.homeConfigurations.${userConfig.name}.activationPackage;
+      };
 
       formatter = {
         aarch64-darwin = nixpkgs.legacyPackages.aarch64-darwin.nixfmt-tree;

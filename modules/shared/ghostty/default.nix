@@ -92,6 +92,20 @@ in
       description = "Use Option key as Alt on macOS";
     };
 
+    shellIntegrationFeatures = mkOption {
+      type = types.listOf types.str;
+      default = [
+        "ssh-env"
+        "ssh-terminfo"
+      ];
+      description = ''
+        Extra Ghostty shell integration features. Unlisted features keep
+        Ghostty's defaults. ssh-terminfo installs Ghostty's terminfo on hosts
+        you SSH to, and ssh-env falls back to TERM=xterm-256color where that
+        isn't possible, so TERM can stay xterm-ghostty locally.
+      '';
+    };
+
     command = mkOption {
       type = types.nullOr types.str;
       default = null;
@@ -116,6 +130,9 @@ in
       window-padding-x = ${toString cfg.windowPaddingX}
       window-padding-y = ${toString cfg.windowPaddingY}
       macos-option-as-alt = ${boolToString cfg.macosOptionAsAlt}
+      ${optionalString (
+        cfg.shellIntegrationFeatures != [ ]
+      ) "shell-integration-features = ${concatStringsSep "," cfg.shellIntegrationFeatures}"}
       ${optionalString (cfg.command != null) "command = ${cfg.command}"}
       keybind = alt+left=unbind
       keybind = alt+right=unbind

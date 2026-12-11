@@ -101,7 +101,7 @@ install_rosetta() {
 
 clone_repository() {
   echo
-  local repository="ephadyn/home.nix"
+  local repository="hadyny/home.nix"
   local clone_target="/etc/nix-darwin"
   header "Setting up the configuration from github.com:${repository}..."
 

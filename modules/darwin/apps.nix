@@ -2,10 +2,6 @@
   environment.variables = {
     HOMEBREW_NO_ENV_HINTS = "1";
   };
-  darwin.apps = {
-    raycast.enable = true;
-  };
-
   homebrew = {
     enable = true;
 
@@ -18,6 +14,7 @@
       "slack"
       "rider"
       "spotify"
+      "raycast" # launcher, used instead of Spotlight
     ];
 
     global.brewfile = true;

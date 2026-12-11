@@ -9,7 +9,6 @@ with lib;
 with types;
 
 let
-  enabled = pkgs.stdenv.hostPlatform.isDarwin;
   mkEnum =
     default: values:
     mkOption {
@@ -132,10 +131,18 @@ in
     default = { };
   };
 
-  config = mkIf enabled {
-    system.activationScripts.postActivation.text = ''
-      $DRY_RUN_CMD defaults import com.apple.dock ${plistFile}
-      $DRY_RUN_CMD /usr/bin/killall Dock
-    '';
+  config = {
+    # Activation runs as root, so run `defaults` as the primary user; otherwise
+    # it writes root's Dock preferences. Same pattern as nix-darwin's own
+    # system.defaults (modules/system/defaults-write.nix).
+    system.activationScripts.postActivation.text =
+      let
+        user = escapeShellArg config.system.primaryUser;
+      in
+      ''
+        $DRY_RUN_CMD launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
+          /usr/bin/defaults import com.apple.dock ${plistFile}
+        $DRY_RUN_CMD /usr/bin/killall -qu ${user} Dock || true
+      '';
   };
 }

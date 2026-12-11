@@ -107,22 +107,10 @@ let
         description = "Forward the host's SSH agent to the virtual machine.";
       };
 
-      docker = mkOption {
-        type = types.nullOr types.attrs;
-        default = null;
-        description = "Docker daemon configuration that maps directly to daemon.json (https://docs.docker.com/engine/reference/commandline/dockerd/#daemon-configuration-file)";
-      };
-
       sshConfig = mkOption {
         type = types.bool;
         default = true;
         description = "Modify ~/.ssh/config automatically to include a SSH config for the virtual machine";
-      };
-
-      env = mkOption {
-        type = types.attrsOf types.str;
-        default = { };
-        description = "Environment variables for the virtual machine";
       };
 
     };

@@ -1,10 +1,7 @@
 { pkgs, ... }:
 {
-  packages = [
-    pkgs.nodejs
-    pkgs.nixd
-    pkgs.nixfmt
-  ];
+  # nixd and nixfmt are already installed globally (packages.nix, dotemacs).
+  packages = [ pkgs.nodejs ];
 
   git-hooks.hooks = {
     # replaces .githooks/pre-commit (`nix fmt -- --ci`)

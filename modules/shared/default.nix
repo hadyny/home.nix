@@ -3,31 +3,21 @@
 # Import this single file to get all shared functionality:
 #   imports = [ ../shared ];
 #
+# nixpkgs overlays and allowUnfree are not set here: they belong to whoever
+# builds pkgs (the darwin system, or flake.nix for linux). See overlays/.
+#
 { inputs, ... }:
 {
-  # Shared across every home config (darwin + linux); kept here so the overlay
-  # list and allowUnfree stay defined once rather than per host.
-  nixpkgs = {
-    config.allowUnfree = true;
-    overlays = [
-      inputs.nur.overlays.default
-      inputs.emacs-overlay.overlays.default
-      inputs.dotemacs.overlays.default
-      inputs.nix-nvim.overlays.default
-      inputs.claude-code.overlays.default
-      (import ../../overlays/pinned.nix)
-    ];
-  };
-
   imports = [
+    # Shared configuration (not options)
+    ./profile.nix
+    ./home-manager.nix
+
     # Editors
     inputs.dotemacs.homeModules.default
 
     # Terminal
     ./ghostty
-
-    # Services
-    ./services/colima.nix
 
     # Settings
     ./settings/wallpaper.nix

@@ -1,41 +1,22 @@
-# Main user-level configuration
+# macOS home-manager configuration. Settings shared with linux live in
+# ../shared/profile.nix; this file holds only what is darwin-specific.
 {
   pkgs,
-  lib,
   userConfig,
-  config,
-  inputs,
   ...
 }:
 
-let
-  shared-programs = import ../shared/home-manager.nix {
-    inherit
-      inputs
-      config
-      pkgs
-      lib
-      ;
-  };
-in
 {
-  # nixpkgs.overlays + allowUnfree live in ../shared (shared with the linux config).
-  imports = [ ../shared ];
+  # pkgs comes from the darwin system (useGlobalPkgs); overlays are in ../../overlays.
+  imports = [
+    ../shared
+    ./colima.nix
+  ];
 
   home = {
-    username = userConfig.name;
     homeDirectory = "/Users/${userConfig.name}";
 
-    sessionVariables = {
-      EDITOR = "nvim";
-      TERM = "xterm-256color";
-      AWS_PROFILE = "dev";
-      HOMEBREW_NO_ENV_HINTS = 1;
-    };
-
-    packages =
-      (pkgs.callPackage ../shared/packages.nix { inherit inputs pkgs; })
-      ++ (pkgs.callPackage ./packages.nix { inherit pkgs; });
+    packages = pkgs.callPackage ./packages.nix { };
 
     sessionPath = [ "/opt/homebrew/bin" ];
 
@@ -45,20 +26,8 @@ in
     };
   };
 
-  programs = shared-programs;
-
-  fonts.fontconfig.enable = true;
-
-  services = {
-    emacs = {
-      enable = true;
-      package = pkgs.emacs-dotemacs;
-    };
-  };
-
   settings = {
     ghostty = {
-      enable = true;
       adjustCellHeight = "35%";
       fontSize = 14;
     };
@@ -75,22 +44,4 @@ in
       };
     };
   };
-
-  tools = {
-    aws.enable = true;
-    dotnet.enable = true;
-    git = {
-      enable = true;
-      userName = userConfig.fullName;
-      userEmail = userConfig.email;
-      inherit (userConfig) githubUser;
-      workspaces = userConfig.gitWorkspaces;
-    };
-    koji.enable = true;
-    obsidian.enable = true;
-    tuxedo.enable = true;
-  };
-
-  # https://nix-community.github.io/home-manager/release-notes.html
-  home.stateVersion = "24.11";
 }

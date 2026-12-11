@@ -15,7 +15,7 @@ This configuration provides a complete development environment with:
 .
 ├── flake.nix                 # Main entry point, inputs & user config
 ├── install.sh                # Bootstrap script (nix, nix-darwin, homebrew, rosetta)
-├── devenv.nix                # Dev shell via devenv (nodejs, nixd, nixfmt) + git-hooks
+├── devenv.nix                # Dev shell via devenv (nodejs) + git-hooks
 ├── .github/
 │   └── workflows/            # CI: fmt/statix/deadnix checks + weekly flake update
 ├── hosts/
@@ -27,32 +27,31 @@ This configuration provides a complete development environment with:
 ├── modules/
 │   ├── shared/               # Cross-platform modules
 │   │   ├── default.nix       # Shared module entrypoint
-│   │   ├── home-manager.nix  # Program configurations
+│   │   ├── profile.nix       # Settings common to darwin + linux homes
+│   │   ├── home-manager.nix  # Program configurations (programs.*)
 │   │   ├── packages.nix      # Shared packages
 │   │   ├── fonts.nix         # Font packages
 │   │   ├── work.nix          # Work-specific settings
 │   │   ├── ghostty/          # Terminal configuration
 │   │   ├── config/           # Static config files & assets
 │   │   │   └── wallpaper/    # Wallpaper images
-│   │   ├── services/
-│   │   │   └── colima.nix    # Docker virtualisation
 │   │   ├── settings/
 │   │   │   └── wallpaper.nix # Desktop wallpaper
 │   │   ├── secureEnv/
 │   │   │   └── onePassword.nix # 1Password integration
 │   │   └── tools/
 │   │       ├── aws.nix       # AWS CLI & profiles
-│   │       ├── docker.nix    # Docker + ECR login helper
+│   │       ├── docker.nix    # docker-login ECR helper
 │   │       ├── dotnet.nix    # .NET SDKs & NuGet
 │   │       ├── git.nix       # Git configuration
 │   │       └── koji.nix      # Conventional commit tool
 │   ├── darwin/               # macOS-specific modules
-│   │   ├── apps.nix          # Homebrew packages
+│   │   ├── apps.nix          # Homebrew packages (incl. Raycast)
+│   │   ├── colima.nix        # Docker virtualisation (launchd agent)
 │   │   ├── home-manager.nix  # Darwin home-manager config
 │   │   ├── packages.nix      # Darwin-specific packages
 │   │   ├── dock-apps.nix     # Dock configuration
 │   │   ├── plists.nix        # Plist modifications
-│   │   ├── raycast.nix       # Raycast launcher
 │   │   └── work/             # Work-specific darwin modules
 │   │       ├── aws.nix       # Work AWS configuration
 │   │       └── default.nix   # Work darwin entrypoint
@@ -60,7 +59,7 @@ This configuration provides a complete development environment with:
 │       ├── home-manager.nix  # Linux home-manager config (Sway, GTK)
 │       └── packages.nix      # Linux-specific packages
 └── overlays/
-    └── pinned.nix            # Version-pinned packages (kcat, mitmproxy)
+    └── default.nix           # The one overlay list (darwin system + linux)
 ```
 
 ## Installation
@@ -292,8 +291,10 @@ Secrets are stored in macOS Keychain (or libsecret on Linux) and cached in `~/.z
 
 ### Docker (`tools.docker`)
 
-Installs `docker` and `awscli2`, plus a `docker-login` helper script that
-verifies AWS SSO authentication and logs Docker into the EP ECR registry.
+Installs a `docker-login` helper script that verifies AWS SSO authentication
+(offering `aws sso login` if needed) and logs Docker into the EP ECR registry.
+It needs the `ecr` AWS profile from `modules/darwin/work/aws.nix` and is
+enabled on the work Mac. The `docker` CLI itself comes from Colima.
 
 ```nix
 tools.docker = {
@@ -301,12 +302,13 @@ tools.docker = {
 };
 ```
 
-### Colima (`services.colima`)
+### Colima (`settings.colima`, macOS only)
 
-Docker virtualisation for macOS using Colima with Apple Virtualisation framework.
+Docker virtualisation for macOS using Colima with Apple Virtualisation framework,
+run as a launchd agent.
 
 ```nix
-services.colima = {
+settings.colima = {
   enable = true;
   config = {
     cpu = 4;
@@ -331,8 +333,13 @@ Declaratively configure macOS Dock applications.
 ```nix
 targets.darwin.dock = {
   apps = [
-    "Slack"
+    "Slack"     # a bare name means /Applications/<name>.app (Homebrew casks)
     "Firefox"
+    {
+      # apps from nixpkgs live under ~/Applications/Home Manager Apps
+      path = "/Users/you/Applications/Home Manager Apps/Ghostty.app";
+      tileType = "file";
+    }
   ];
 
   others = [
@@ -346,12 +353,15 @@ targets.darwin.dock = {
 };
 ```
 
-### Wallpaper (`home.wallpaper`)
+### Wallpaper (`settings.wallpaper`)
 
 Set desktop wallpaper declaratively.
 
 ```nix
-home.wallpaper.file = ./path/to/wallpaper.jpg;
+settings.wallpaper = {
+  enable = true;
+  file = ./path/to/wallpaper.jpg;
+};
 ```
 
 ### Plists (`targets.darwin.plists`)
@@ -382,6 +392,7 @@ Homebrew packages are managed via `modules/darwin/apps.nix`:
       "slack"
       "rider"
       "spotify"
+      "raycast"
     ];
 
     global.brewfile = true;
@@ -398,10 +409,10 @@ Homebrew packages are managed via `modules/darwin/apps.nix`:
 
 The configuration includes numerous CLI tools and programs:
 
-- **Shells**: zsh (with starship using the pure preset, fzf-tab, syntax highlighting, autosuggestions), mcfly history search
+- **Shells**: zsh (with the pure prompt, fzf-tab, syntax highlighting, autosuggestions), mcfly history search
 - **Editors**: Neovim (nix-nvim), Emacs (via the dotemacs flake — `emacs-dotemacs`, with a live `~/src/dotemacs.d` checkout)
-- **Terminals**: Ghostty (Catppuccin Latte/Mocha theme, Maple Mono NF font)
-- **Dev Tools**: direnv, devenv, lazygit, tig, lazydocker, gh (GitHub CLI), gh-dash, github-mcp-server, opencode, claude-code, gemini-cli, koji, scooter, cmake, gcc, shfmt, shellcheck, stylelint, dockfmt
+- **Terminals**: Ghostty (Catppuccin Latte/Mocha theme, Maple Mono NF font; SSH terminfo/env shell integration)
+- **Dev Tools**: direnv, devenv, lazygit, tig, lazydocker, gh (GitHub CLI), gh-dash, github-mcp-server, opencode, claude-code, gemini-cli, koji, scooter, cmake, gcc (Linux only), shfmt, shellcheck, stylelint, dockfmt, nixd, nixfmt
 - **File Management**: yazi (with git, starship + rich-preview plugins for CSV/MD/RST/JSON/IPYNB), eza, fd, ripgrep, bat (with extras), duf, gdu, moreutils
 - **Languages**: .NET 8/9/10 (with csharprepl and lazydotnet), Bun, fnm (Node version manager)
 - **LSPs**: typescript-language-server, tailwindcss-language-server, lua-language-server, nil (Nix), csharp-language-server (Roslyn wrapper for C#), marksman (Markdown), prettierd, vscode-langservers-extracted (ESLint)
@@ -432,6 +443,7 @@ The configuration includes numerous CLI tools and programs:
 
 ### macOS (Darwin)
 - Homebrew integration with automatic cleanup
+- Touch ID for `sudo` (also inside tmux)
 - Dock configuration
 - Raycast launcher setup
 - Plist modification support

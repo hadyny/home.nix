@@ -1,5 +1,6 @@
 {
   pkgs,
+  inputs,
   userConfig,
   ...
 }:
@@ -7,15 +8,15 @@
 {
   documentation.enable = false;
 
+  # home-manager reuses this pkgs (useGlobalPkgs), so these apply to both.
   nixpkgs = {
     hostPlatform = "aarch64-darwin";
     config.allowUnfree = true;
-    overlays = [ (import ../../overlays/pinned.nix) ];
+    overlays = import ../../overlays inputs;
   };
 
   imports = [
     ../../modules/darwin/apps.nix
-    ../../modules/darwin/raycast.nix
     ../../modules/darwin/dock-apps.nix
     ../../modules/darwin/plists.nix
   ];
@@ -24,7 +25,6 @@
 
   environment = {
     shells = [ pkgs.zsh ];
-    systemPackages = [ pkgs.nixfmt ];
     pathsToLink = [ "/share/zsh" ];
   };
   ids.gids.nixbld = 350;
@@ -45,11 +45,17 @@
       options = "--delete-older-than 60d";
     };
 
+    # Hard-link identical files in the store (scheduled; the
+    # auto-optimise-store setting is known to corrupt the store).
+    optimise.automatic = true;
+
     settings = {
-      max-jobs = 12;
       experimental-features = "nix-command flakes";
 
-      cores = 12;
+      # Up to one build per CPU, each using at most 2 cores: at most about
+      # 2x CPU count build threads, instead of 12 x 12 = 144 on an 8-CPU Mac.
+      max-jobs = "auto";
+      cores = 2;
       substituters = [
         "https://cache.nixos.org/"
         "https://nix-tools.cachix.org"
@@ -66,6 +72,17 @@
         "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
       ];
     };
+  };
+
+  # Matches darwinConfigurations."Hadyns-MacBook-Pro" in flake.nix, so
+  # `darwin-rebuild switch --flake .` picks this config without `#name`.
+  networking.hostName = "Hadyns-MacBook-Pro";
+
+  # Touch ID for sudo (password still works). reattach makes it work inside
+  # tmux and other detached sessions too.
+  security.pam.services.sudo_local = {
+    touchIdAuth = true;
+    reattach = true;
   };
 
   system = {
@@ -108,11 +125,22 @@
     };
   };
   targets.darwin.dock = {
-    apps = [
-      "Slack"
-      "Firefox Developer Edition"
-      "Google Chrome"
-    ];
+    apps =
+      let
+        # Apps installed by home-manager (nixpkgs), not Homebrew.
+        hmApp = name: {
+          path = "/Users/${userConfig.name}/Applications/Home Manager Apps/${name}.app";
+          tileType = "file";
+        };
+      in
+      [
+        "Slack"
+        (hmApp "Ghostty")
+        (hmApp "Emacs")
+        (hmApp "Obsidian")
+        "Vivaldi"
+        "Firefox"
+      ];
 
     others = [
       {
