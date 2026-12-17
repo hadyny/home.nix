@@ -33,7 +33,7 @@
     };
     wallpaper = {
       enable = true;
-      file = ../shared/config/wallpaper/nord.jpg;
+      file = ../shared/config/wallpaper/kanagawa.jpg;
     };
     colima = {
       enable = true;

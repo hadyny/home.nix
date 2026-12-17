@@ -1,0 +1,83 @@
+/*
+Kanagawa colour scheme for the Minimal theme.
+Lotus in light mode, Wave in dark mode.
+Kanagawa: https://github.com/rebelot/kanagawa.nvim (MIT licence)
+
+Minimal has no Kanagawa scheme. Minimal Theme Settings selects the default
+scheme (minimal-default-light / minimal-default-dark), and this snippet sets
+the same variables with the same selectors. Snippets load after the theme, so
+these values win.
+*/
+
+.theme-light.minimal-default-light {
+  --color-red-rgb: 200,64,83;
+  --color-orange-rgb: 204,109,0;
+  --color-yellow-rgb: 222,152,0;
+  --color-green-rgb: 111,137,78;
+  --color-cyan-rgb: 89,123,117;
+  --color-blue-rgb: 77,105,155;
+  --color-purple-rgb: 98,76,131;
+  --color-pink-rgb: 179,91,121;
+  --color-red: #c84053;
+  --color-orange: #cc6d00;
+  --color-yellow: #de9800;
+  --color-green: #6f894e;
+  --color-cyan: #597b75;
+  --color-blue: #4d699b;
+  --color-purple: #624c83;
+  --color-pink: #b35b79;
+  --base-h: 53;
+  --base-s: 67%;
+  --base-l: 84%;
+  --accent-h: 218;
+  --accent-s: 34%;
+  --accent-l: 45%;
+  --bg1: #f2ecbc;
+  --bg2: #e5ddb0;
+  --bg3: rgba(160,156,172,.25);
+  --ui1: #dcd5ac;
+  --ui2: #d5cea3;
+  --ui3: #a09cac;
+  --tx1: #545464;
+  --tx2: #43436c;
+  --tx3: #8a8980;
+  --hl1: rgba(201,203,209,.6);
+  --hl2: rgba(222,152,0,.3);
+}
+
+.theme-dark.minimal-default-dark {
+  --color-red-rgb: 228,104,118;
+  --color-orange-rgb: 255,160,102;
+  --color-yellow-rgb: 230,195,132;
+  --color-green-rgb: 152,187,108;
+  --color-cyan-rgb: 122,168,159;
+  --color-blue-rgb: 126,156,216;
+  --color-purple-rgb: 149,127,184;
+  --color-pink-rgb: 210,126,153;
+  --color-red: #E46876;
+  --color-orange: #FFA066;
+  --color-yellow: #E6C384;
+  --color-green: #98BB6C;
+  --color-cyan: #7AA89F;
+  --color-blue: #7E9CD8;
+  --color-purple: #957FB8;
+  --color-pink: #D27E99;
+  --base-h: 240;
+  --base-s: 13%;
+  --base-l: 14%;
+  --accent-h: 220;
+  --accent-s: 54%;
+  --accent-l: 67%;
+  --bg1: #1F1F28;
+  --bg2: #16161D;
+  --bg3: rgba(84,84,109,.25);
+  --ui1: #2A2A37;
+  --ui2: #363646;
+  --ui3: #54546D;
+  --tx1: #DCD7BA;
+  --tx2: #C8C093;
+  --tx3: #727169;
+  --sp1: #16161D;
+  --hl1: rgba(45,79,103,.6);
+  --hl2: rgba(230,195,132,.3);
+}

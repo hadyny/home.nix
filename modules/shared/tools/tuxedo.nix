@@ -39,8 +39,8 @@ in
 
     theme = mkOption {
       type = types.str;
-      default = "Catppuccin Mocha";
-      description = "Theme persisted to tuxedo's config.toml (Catppuccin Mocha/Latte are installed as custom themes below; cycle with `T`)";
+      default = "Kanagawa Wave";
+      description = "Theme persisted to tuxedo's config.toml (Kanagawa Wave/Lotus are installed as custom themes below; cycle with `T`)";
     };
   };
 
@@ -58,8 +58,8 @@ in
       # picker in sorted filename order). These are plain Nix-store symlinks:
       # tuxedo never rewrites files here, only config.toml.
       file = {
-        ".config/tuxedo/themes/catppuccin-mocha.toml".source = ./themes/catppuccin-mocha.toml;
-        ".config/tuxedo/themes/catppuccin-latte.toml".source = ./themes/catppuccin-latte.toml;
+        ".config/tuxedo/themes/kanagawa-wave.toml".source = ./themes/kanagawa-wave.toml;
+        ".config/tuxedo/themes/kanagawa-lotus.toml".source = ./themes/kanagawa-lotus.toml;
       };
 
       # tuxedo rewrites config.toml itself (theme/density/sort/etc. all

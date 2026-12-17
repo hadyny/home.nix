@@ -70,7 +70,7 @@ in
 
     theme = mkOption {
       type = types.str;
-      default = "light:\"Catppuccin Latte\",dark:\"Catppuccin Mocha\"";
+      default = "light:\"Kanagawa Lotus\",dark:\"Kanagawa Wave\"";
       description = "Theme configuration";
     };
 

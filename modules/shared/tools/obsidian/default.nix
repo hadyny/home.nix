@@ -21,8 +21,10 @@ let
       builtins.toJSON {
         lightStyle = "minimal-light";
         darkStyle = "minimal-dark";
-        lightScheme = "minimal-catppuccin-light";
-        darkScheme = "minimal-catppuccin-dark";
+        # Minimal has no Kanagawa scheme: the default schemes are recoloured
+        # by the kanagawa.css snippet below.
+        lightScheme = "minimal-default-light";
+        darkScheme = "minimal-default-dark";
       }
     );
   };
@@ -44,9 +46,11 @@ in
       cli.enable = true;
       vaults.${cfg.vault}.settings = {
         # Follow the OS light/dark mode; Minimal Theme Settings then picks
-        # the Catppuccin light or dark scheme.
+        # the default light or dark scheme, which kanagawa.css recolours to
+        # Kanagawa Lotus (light) or Wave (dark).
         appearance.theme = "system";
         themes = [ plugins.minimal ];
+        cssSnippets = [ ./kanagawa.css ];
         communityPlugins = with plugins; [
           git
           minimal-settings

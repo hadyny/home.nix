@@ -43,8 +43,10 @@ let
   populateSecrets =
     namespace: variables: sshKeys:
     let
+      # Calls opRead (defined in the script below), which reads by item ID, so
+      # an item name may contain characters that op:// references reject.
       opGetItem = vault: field: item: ''
-        ${pkgs._1password-cli}/bin/op read 'op://${vault}/${item}/${field}'
+        opRead ${escapeShellArg vault} ${escapeShellArg item} ${escapeShellArg field}
       '';
 
       syncOneVariable = key: item: ''
@@ -83,6 +85,23 @@ let
       signin=$(${pkgs._1password-cli}/bin/op signin)
       eval "$signin"
       unset signin
+
+      # opRead VAULT ITEM FIELD prints one field of a 1Password item.
+      # Secret references (op://vault/item/field) only allow letters, digits,
+      # spaces and - _ . in each part, so an item name such as
+      # "NPM readonly token (local development)" cannot be used directly.
+      # Look up the item's ID by name first, then read the field by ID.
+      # `op item get` fails if no item, or more than one item, has the name.
+      opRead() {
+        local id
+        id=$(${pkgs._1password-cli}/bin/op item get "$2" --vault "$1" --format json \
+          | ${pkgs.jq}/bin/jq -r '.id') || return 1
+        if [ -z "$id" ] || [ "$id" = null ]; then
+          echo >&2 "  error: no ID for item '$2' in vault '$1'"
+          return 1
+        fi
+        ${pkgs._1password-cli}/bin/op read "op://$1/$id/$3"
+      }
 
       # Build the cache in a temp file and move it into place only after every
       # secret has been fetched, so a failed `op read` leaves the previous

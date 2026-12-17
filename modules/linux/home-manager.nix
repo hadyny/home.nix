@@ -27,22 +27,16 @@
 
   gtk = {
     enable = true;
-    # Catppuccin Mocha (dark) — matches the forced-dark GNOME color-scheme
-    # below and the Catppuccin Mocha terminal/editor palette used elsewhere.
+    # nixpkgs has no Kanagawa GTK theme (kanagawa-gtk-theme was removed with
+    # its GTK 2 engine), so GTK uses the built-in Adwaita-dark, matching the
+    # forced-dark GNOME color-scheme below, with the Kanagawa icon theme.
     theme = {
-      name = "catppuccin-mocha-blue-standard";
-      package = pkgs.catppuccin-gtk.override {
-        accents = [ "blue" ];
-        size = "standard";
-        variant = "mocha";
-      };
+      name = "Adwaita-dark";
+      package = pkgs.gnome-themes-extra;
     };
     iconTheme = {
-      name = "Papirus-Dark";
-      package = pkgs.catppuccin-papirus-folders.override {
-        flavor = "mocha";
-        accent = "blue";
-      };
+      name = "Kanagawa";
+      package = pkgs.kanagawa-icon-theme;
     };
   };
 

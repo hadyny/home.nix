@@ -411,7 +411,7 @@ The configuration includes numerous CLI tools and programs:
 
 - **Shells**: zsh (with the pure prompt, fzf-tab, syntax highlighting, autosuggestions), mcfly history search
 - **Editors**: Neovim (nix-nvim), Emacs (via the dotemacs flake — `emacs-dotemacs`, with a live `~/src/dotemacs.d` checkout)
-- **Terminals**: Ghostty (Catppuccin Latte/Mocha theme, Maple Mono NF font; SSH terminfo/env shell integration)
+- **Terminals**: Ghostty (Kanagawa Lotus/Wave theme, Maple Mono NF font; SSH terminfo/env shell integration)
 - **Dev Tools**: direnv, devenv, lazygit, tig, lazydocker, gh (GitHub CLI), gh-dash, github-mcp-server, opencode, claude-code, gemini-cli, koji, scooter, cmake, gcc (Linux only), shfmt, shellcheck, stylelint, dockfmt, nixd, nixfmt
 - **File Management**: yazi (with git, starship + rich-preview plugins for CSV/MD/RST/JSON/IPYNB), eza, fd, ripgrep, bat (with extras), duf, gdu, moreutils
 - **Languages**: .NET 8/9/10 (with csharprepl and lazydotnet), Bun, fnm (Node version manager)
@@ -453,7 +453,7 @@ The configuration includes numerous CLI tools and programs:
 ### Linux
 - Sway window manager with themed configuration (Super modifier, ghostty terminal)
 - Wayland display server with wofi application launcher
-- GTK theming (Catppuccin Mocha, Papirus-Dark icons)
+- GTK theming (Adwaita-dark, Kanagawa icons)
 - Emacs daemon service (`emacs-dotemacs`)
 - 1Password GUI and Brave
 - Works on any Linux distribution — only requires nix and home-manager

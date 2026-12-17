@@ -100,6 +100,9 @@ in
             side-by-side = false;
           };
           features = "decorations";
+          # Vendored bat theme (see programs.bat.themes). delta takes a single
+          # syntax theme, so terminal diffs use the dark Wave variant.
+          syntax-theme = "Kanagawa Wave";
           whitespace-error-style = "22 reverse";
           true-color = "always";
           line-numbers = true;

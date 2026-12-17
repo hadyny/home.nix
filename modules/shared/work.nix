@@ -32,7 +32,7 @@ _: {
       };
       EP_NPM_TOKEN = {
         vault = "Dev - Shared";
-        item = "NPM readonly token";
+        item = "NPM readonly token (local development)";
         field = "token";
       };
     };

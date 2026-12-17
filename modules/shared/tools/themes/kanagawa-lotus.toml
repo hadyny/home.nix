@@ -1,0 +1,37 @@
+# Kanagawa Lotus theme for Tuxedo
+# Kanagawa palette: https://github.com/rebelot/kanagawa.nvim
+# Colours follow the Lotus roles in kanagawa.nvim lua/kanagawa/themes.lua.
+
+name = Kanagawa Lotus
+
+bg = #f2ecbc
+panel = #e5ddb0
+border = #a09cac
+
+fg = #545464
+dim = #716e61
+accent = #4d699b
+
+cursor = #c9cbd1
+selection = #c9cbd1
+selected = #c9cbd1
+
+statusbar = #e5ddb0
+status_fg = #43436c
+mode_fg = #f2ecbc
+mode_bg = #4d699b
+
+pri_a = #c84053
+pri_b = #cc6d00
+pri_c = #6f894e
+pri_d = #4d699b
+pri_other = #624c83
+
+project = #4d699b
+context = #597b75
+
+done = #8a8980
+matched = #77713f
+due = #77713f
+overdue = #e82424
+today = #c84053
